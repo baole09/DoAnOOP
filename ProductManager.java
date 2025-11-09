@@ -158,7 +158,7 @@ public class ProductManager {
         Product p = new Product("", name, price, qty, category);
         list.add(p);
         saveToFile();
-        System.out.println("✅ Đã thêm sản phẩm: " + p);
+        System.out.println("Đã thêm sản phẩm: " + p);
     }
 
     // Sửa thông tin sản phẩm
@@ -167,11 +167,11 @@ public class ProductManager {
         String id = sc.nextLine().trim();
         Product p = findById(id);
         if (p == null) {
-            System.out.println("❌ Không tìm thấy sản phẩm có ID " + id);
+            System.out.println("Không tìm thấy sản phẩm có ID " + id);
             return;
         }
 
-        System.out.println("🔍 Sản phẩm hiện tại: " + p);
+        System.out.println("Sản phẩm hiện tại: " + p);
         System.out.print("Tên mới (Enter để giữ nguyên): ");
         String name = sc.nextLine().trim();
         if (!name.isEmpty()) p.setName(name);
@@ -189,7 +189,7 @@ public class ProductManager {
         if (!cat.isEmpty()) p.setCategory(cat);
 
         saveToFile();
-        System.out.println("✅ Đã cập nhật: " + p);
+        System.out.println("Đã cập nhật: " + p);
     }
 
     // Xóa sản phẩm theo ID hoặc tên chính xác
@@ -206,60 +206,99 @@ public class ProductManager {
         }
 
         if (found == null) {
-            System.out.println("❌ Không tìm thấy sản phẩm!");
+            System.out.println("Không tìm thấy sản phẩm!");
             return;
         }
 
-        System.out.println("🗑️ Xóa sản phẩm: " + found.getName() + "? (y/n)");
+        System.out.println("Xóa sản phẩm: " + found.getName() + "? (y/n)");
         if (sc.nextLine().trim().equalsIgnoreCase("y")) {
             list.remove(found);
             saveToFile();
-            System.out.println("✅ Đã xóa sản phẩm!");
+            System.out.println("Đã xóa sản phẩm!");
         } else {
-            System.out.println("❎ Hủy thao tác.");
+            System.out.println("Hủy thao tác.");
         }
     }
 
     // ====== TÌM KIẾM & LỌC ======
 
     // Tìm kiếm theo từ khóa (ID, tên, hoặc danh mục)
-    public List<Product> search(String keyword) {
-        keyword = keyword.toLowerCase();
+    public void searchProduct() {
+        System.out.print("Nhập từ khóa cần tìm: ");
+        String keyword = sc.nextLine().toLowerCase();
         List<Product> result = new ArrayList<>();
         for (Product p : list) {
             String combined = (p.getId() + " " + p.getName() + " " + p.getCategory()).toLowerCase();
             if (combined.contains(keyword))
                 result.add(p);
         }
-        return result;
+        display(result, "===== HIỂN THỊ DANH SÁCH TÌM KIẾM =====");
     }
 
     // Lọc theo danh mục và khoảng giá
-    public List<Product> filter(String category, Double minPrice, Double maxPrice) {
+    public void filterProduct() {
+        System.out.println("Chọn loại sản phẩm:");
+        System.out.println("1. Laptop");
+        System.out.println("2. Điện thoại");
+        System.out.println("3. Máy tính bảng");
+        System.out.println("4. Phụ kiện");
+        System.out.println("5. Tất cả");
+
+        String categoryInput = "";
+        while (true) {
+            System.out.print("Nhập số lựa chọn (1-5): ");
+            String choice = sc.nextLine().trim();
+            switch (choice) {
+                case "1" -> { categoryInput = "Laptop"; break; }
+                case "2" -> { categoryInput = "Điện thoại"; break; }
+                case "3" -> { categoryInput = "Máy tính bảng"; break; }
+                case "4" -> { categoryInput = "Phụ kiện"; break; }
+                case "5" -> { categoryInput = "Tất cả"; break; }
+                default -> {
+                    System.out.println("Lựa chọn không hợp lệ, vui lòng nhập lại!");
+                    continue;
+                }
+            }
+            break; // thoát vòng while khi chọn đúng
+        }
+
+        System.out.print("Nhập khoảng giá (vd: 5000000-20000000 hoặc Enter để bỏ qua): ");
+        String range = sc.nextLine().trim();
+        Double min = null, max = null;
+        if (!range.isBlank() && range.contains("-")) {
+            try {
+                String[] parts = range.split("-");
+                min = Double.parseDouble(parts[0].trim());
+                max = Double.parseDouble(parts[1].trim());
+            } catch (Exception e) {
+                System.out.println("Định dạng khoảng giá không hợp lệ!");
+            }
+        }
         List<Product> result = new ArrayList<>();
         for (Product p : list) {
-            boolean matchCat = category.equalsIgnoreCase("Tất cả") || 
-                               p.getCategory().equalsIgnoreCase(category);
-            boolean matchPrice = (minPrice == null || p.getPrice() >= minPrice) &&
-                                 (maxPrice == null || p.getPrice() <= maxPrice);
+            boolean matchCat = categoryInput.equalsIgnoreCase("Tất cả") || 
+                               p.getCategory().equalsIgnoreCase(categoryInput);
+            boolean matchPrice = (min == null || p.getPrice() >= min) &&
+                                 (max == null || p.getPrice() <= max);
             if (matchCat && matchPrice)
                 result.add(p);
         }
-        return result;
+        display(result, "===== HIỂN THỊ DANH SÁCH ĐÃ LỌC =====");
     }
 
     // Hiển thị danh sách sản phẩm
-    public void display(List<Product> products) {
+    public void display(List<Product> products, String title) {
         if (products.isEmpty()) {
-            System.out.println("❌ Không có sản phẩm nào để hiển thị!");
+            System.out.println("Không có sản phẩm nào để hiển thị!");
             return;
         }
-        System.out.println("===== DANH SÁCH SẢN PHẨM =====");
-        for (Product p : products) System.out.println(p);
+        System.out.println(title);
+        for (Product p : products) 
+            System.out.println(p);
     }
 
     public void displayAll() {
-        display(list);
+        display(list, "===== DANH SÁCH SẢN PHẨM =====");
     }
 
     // ====== LƯU / ĐỌC FILE ======
@@ -268,7 +307,7 @@ public class ProductManager {
             for (Product p : list)
                 pw.println(p.toCSV());
         } catch (IOException e) {
-            System.out.println("⚠️ Lỗi khi lưu file: " + e.getMessage());
+            System.out.println("Lỗi khi lưu file: " + e.getMessage());
         }
     }
 
@@ -283,9 +322,9 @@ public class ProductManager {
                 Product p = Product.fromCSV(line);
                 if (p != null) list.add(p);
             }
-            System.out.println("📂 Đã tải " + list.size() + " sản phẩm từ " + fileName);
+            System.out.println("Đã tải " + list.size() + " sản phẩm từ " + fileName);
         } catch (IOException e) {
-            System.out.println("⚠️ Lỗi khi đọc file: " + e.getMessage());
+            System.out.println("Lỗi khi đọc file: " + e.getMessage());
         }
     }
 
@@ -302,7 +341,7 @@ public class ProductManager {
             try {
                 return Integer.parseInt(sc.nextLine().trim());
             } catch (NumberFormatException e) {
-                System.out.print("⚠️ Nhập lại số nguyên: ");
+                System.out.print("Nhập lại số nguyên: ");
             }
         }
     }
@@ -312,7 +351,7 @@ public class ProductManager {
             try {
                 return Long.parseLong(sc.nextLine().trim());
             } catch (NumberFormatException e) {
-                System.out.print("⚠️ Nhập lại số hợp lệ: ");
+                System.out.print("Nhập lại số hợp lệ: ");
             }
         }
     }

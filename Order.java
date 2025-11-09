@@ -2,9 +2,9 @@ import java.text.SimpleDateFormat;
 import java.util.*;
 
 public class Order {
-            private static String toPlain(double d){
-                return new java.math.BigDecimal(Double.toString(d)).toPlainString();
-            }
+    private static String toPlain(double d){
+        return new java.math.BigDecimal(Double.toString(d)).toPlainString();
+    }
             
     private static int counter = 0;
     private String id;

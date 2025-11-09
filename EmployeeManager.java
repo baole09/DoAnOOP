@@ -130,6 +130,7 @@ import java.util.*;
 public class EmployeeManager {
     private List<Employee> employees = new ArrayList<>();
     private final String filename = "employees.txt";
+    private final Scanner sc = new Scanner(System.in);
 
     // ====== ĐỌC DỮ LIỆU TỪ FILE ======
     public void loadFromFile() {
@@ -153,7 +154,7 @@ public class EmployeeManager {
                 else if (id.startsWith("ESP")) {
                     // Hỗ trợ: id|name|phone|role|section|specialSkill|shift
                     if (p.length >= 7)
-                        employees.add(new supportDepartment(p[0], unescape(p[1]), p[2], p[3], p[4], p[6], p[5]));
+                        employees.add(new supportDepartment(p[0], unescape(p[1]), p[2], p[3], p[4], p[5], p[6]));
                 }
             }
             System.out.println("Đã tải " + employees.size() + " nhân viên từ file.");
@@ -161,6 +162,7 @@ public class EmployeeManager {
             System.out.println("Không thể đọc file: " + e.getMessage());
         }
     }
+
     // ====== LƯU DỮ LIỆU RA FILE ======
     public void saveToFile() {
         try (PrintWriter pw = new PrintWriter(new FileWriter(filename))) {
@@ -172,55 +174,154 @@ public class EmployeeManager {
             System.out.println("Lỗi khi ghi file: " + e.getMessage());
         }
     }
+
     // ====== THÊM NHÂN VIÊN ======
-    public void addEmployee(Employee e) {
-        employees.add(e);
-        saveToFile();
-    }
-    // ====== XÓA NHÂN VIÊN ======
-    public boolean removeById(String id) {
-        boolean removed = employees.removeIf(e -> e.getId().equalsIgnoreCase(id));
-        if (removed) {
-            saveToFile();
+    public void addEmployee() {
+        System.out.println("\n--- Chọn bộ phận ---");
+        System.out.println("1. Quản lý (Manager)");
+        System.out.println("2. Bán hàng (Sales)");
+        System.out.println("3. Hỗ trợ (Support)");
+        System.out.print("Chọn: ");
+        String type = sc.nextLine().trim();
+
+        System.out.print("Họ tên: ");
+        String name = sc.nextLine();
+        System.out.print("SĐT: ");
+        String phone = sc.nextLine();
+        System.out.print("Chức vụ: ");
+        String role = sc.nextLine();
+        System.out.print("Ca làm (Sáng/Chiều/Tối): ");
+        String shift = sc.nextLine();
+
+        switch (type) {
+            case "1" -> {
+                System.out.print("Cấp bậc (Trưởng/ Phó): ");
+                String level = sc.nextLine();
+                Employee m = new managerDepartment("", name, phone, role, level, shift);
+                employees.add(m);
+                saveToFile();
+                System.out.println("Đã thêm: " + m.getId());
+            }
+            case "2" -> {
+                System.out.print("Nhiệm vụ (Bán hàng/Chăm sóc KH): ");
+                String task = sc.nextLine();
+                Employee s = new salesDepartment("", name, phone, role, task, shift);
+                employees.add(s);
+                saveToFile();
+                System.out.println("Đã thêm: " + s.getId());
+            }
+            case "3" -> {
+                System.out.print("Bộ phận (section): ");
+                String section = sc.nextLine();
+                System.out.print("Kỹ năng đặc biệt: ");
+                String skill = sc.nextLine();
+                Employee sp = new supportDepartment("", name, phone, role, section, shift, skill);
+                employees.add(sp);
+                saveToFile();
+                System.out.println("Đã thêm: " + sp.getId());
+            }
+            default -> System.out.println("Lựa chọn không hợp lệ!");
         }
-        return removed;
     }
-    // ====== TÌM NHÂN VIÊN ======
-    public List<Employee> findEmployee(String key) {
-        key = key.toLowerCase();
-        List<Employee> result = new ArrayList<>();
+
+    // ====== XÓA NHÂN VIÊN ======
+    public void removeEmployee() {
+        System.out.print("Nhập mã nhân viên cần xóa: ");
+        String id = sc.nextLine().trim();
+        Employee find = null;
         for (Employee e : employees) {
-            if (e.getId().toLowerCase().contains(key)
-                    || e.getName().toLowerCase().contains(key)
-                    || e.getRole().toLowerCase().contains(key)) {
-                result.add(e);
+            if (e.getId().equalsIgnoreCase(id) || e.getName().equalsIgnoreCase(id)) {
+                find = e;
+                break;
             }
         }
-        return result;
+        if (find == null) {
+            System.out.println("Không tìm thấy nhân viên nào phù hợp!");
+            return;
+        }
+        System.out.println("Xóa nhân viên: " + find.getName() + "? (y/n)");
+        if (sc.nextLine().trim().equalsIgnoreCase("y")) {
+            employees.remove(find);
+            saveToFile();
+            System.out.println("Đã xóa sản phẩm!");
+        } else {
+            System.out.println("Hủy thao tác.");
+        }
     }
+
+
+    // ====== TÌM NHÂN VIÊN ======
+    public void searchEmployee() {
+        System.out.print("Nhập từ khóa cần tìm: ");
+        String keyword = sc.nextLine().toLowerCase();
+        List<Employee> result = new ArrayList<>();
+        for (Employee e : employees) {
+            String combined = (e.getId().toLowerCase() + " " + e.getName().toLowerCase());
+            if (combined.contains(keyword))
+                result.add(e);
+        }
+        display(result, "===== HIỂN THỊ KẾT QUẢ TÌM KIẾM =====");
+    }
+
     // ====== HIỂN THỊ DANH SÁCH ======
-    public void displayAll() {
+    public void display(List<Employee> employees, String title) {
         if (employees.isEmpty()) {
             System.out.println("Không có nhân viên nào.");
             return;
         }
-        System.out.println("===== DANH SÁCH NHÂN VIÊN =====");
+        System.out.println(title);
         for (Employee e : employees) {
             System.out.println(e.toDisplay());
         }
     }
-    // ====== CẬP NHẬT THÔNG TIN NHÂN VIÊN ======
-    public boolean updateShift(String id, String newShift) {
-        for (Employee e : employees) {
-            if (e.getId().equalsIgnoreCase(id)) {
-                e.setShift(newShift);
-                saveToFile();
-                return true;
-            }
-        }
-        return false;
+    public void displayAll(){
+        display(employees, "===== DANH SÁCH NHÂN VIÊN =====");
     }
-    
+
+    // ====== CẬP NHẬT THÔNG TIN NHÂN VIÊN ======
+    public void updateShift() {
+    System.out.print("Nhập mã nhân viên: ");
+    String id = sc.nextLine().trim();
+
+    Employee found = null;
+    for (Employee e : employees) {
+        if (e.getId().equalsIgnoreCase(id)) {
+            found = e;
+            break;
+        }
+    }
+
+    if (found == null) {
+        System.out.println("Không tìm thấy nhân viên có mã " + id);
+        return;
+    }
+
+    System.out.println("Nhân viên: " + found.getName() + " (Ca hiện tại: " + found.getShift() + ")");
+    System.out.println("Chọn ca làm mới:");
+    System.out.println("1. Sáng");
+    System.out.println("2. Chiều");
+    System.out.println("3. Tối");
+    System.out.println("4. Cả ngày");
+    System.out.print("Chọn (1-4): ");
+
+    String choice = sc.nextLine().trim();
+    String newShift;
+    switch (choice) {
+        case "1" -> newShift = "Sáng";
+        case "2" -> newShift = "Chiều";
+        case "3" -> newShift = "Tối";
+        case "4" -> newShift = "Cả ngày";
+        default -> {
+            System.out.println("Lựa chọn không hợp lệ!");
+            return;
+        }
+    }
+
+    found.setShift(newShift);
+    saveToFile();
+    System.out.println("Đã cập nhật ca làm mới cho " + found.getName() + ": " + newShift);
+    }
+
     // ====== ESCAPE/DESCAPE ======
     private static String unescape(String s) { return s.replace("/p", "|"); }
     

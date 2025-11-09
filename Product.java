@@ -1,9 +1,9 @@
 
 
 public class Product {
-            private static String toPlain(double d){
-                return new java.math.BigDecimal(Double.toString(d)).toPlainString();
-            }
+    private static String toPlain(double d){
+        return new java.math.BigDecimal(Double.toString(d)).toPlainString();
+    }
             
     private static int counter = 0;
     private String id;
@@ -36,6 +36,7 @@ public class Product {
     public double getPrice(){return price;}
     public int getQuantity(){return quantity;}
     public String getCategory(){return category;}
+
     public void setName(String n){name = n;}
     public void setPrice(double p){price = p;}
     public void setQuantity(int q){quantity = q;}

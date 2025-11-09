@@ -134,7 +134,7 @@ public class StoreManagement {
 
     // Product menu
     private static void productMenu() {
-        pm.loadFromFile(); // ✅ tự động tải danh sách khi vào menu
+        pm.loadFromFile(); // tự động tải danh sách khi vào menu
 
         while (true) {
             System.out.println("\n========= MENU QUẢN LÝ SẢN PHẨM =========");
@@ -152,31 +152,8 @@ public class StoreManagement {
                 case "1" -> pm.addProduct();
                 case "2" -> pm.editProduct();
                 case "3" -> pm.deleteProduct();
-                case "4" -> {
-                    System.out.print("Nhập từ khóa cần tìm: ");
-                    String keyword = sc.nextLine();
-                    var found = pm.search(keyword);
-                    pm.display(found);
-                }
-                case "5" -> {
-                    System.out.print("Nhập loại (Laptop/Điện thoại/Máy tính bảng/Phụ kiện hoặc Tất cả): ");
-                    String category = sc.nextLine().trim();
-
-                    System.out.print("Nhập khoảng giá (vd: 5000000-20000000 hoặc Enter để bỏ qua): ");
-                    String range = sc.nextLine().trim();
-                    Double min = null, max = null;
-                    if (!range.isBlank() && range.contains("-")) {
-                        try {
-                            String[] parts = range.split("-");
-                            min = Double.parseDouble(parts[0].trim());
-                            max = Double.parseDouble(parts[1].trim());
-                        } catch (Exception e) {
-                            System.out.println("Định dạng khoảng giá không hợp lệ!");
-                        }
-                    }
-                    var filtered = pm.filter(category, min, max);
-                    pm.display(filtered);
-                }
+                case "4" -> pm.searchProduct();
+                case "5" -> pm.filterProduct();
                 case "6" -> pm.displayAll();
                 case "0" -> {
                     System.out.println("Đang lưu dữ liệu...");
@@ -343,11 +320,11 @@ public class StoreManagement {
             String choice = sc.nextLine().trim();
 
             switch (choice) {
-                case "1" -> addEmployeeMenu();
+                case "1" -> em.addEmployee();
                 case "2" -> em.displayAll();
-                case "3" -> findEmployee();
-                case "4" -> removeEmployee();
-                case "5" -> updateShift();
+                case "3" -> em.searchEmployee();
+                case "4" -> em.removeEmployee();
+                case "5" -> em.updateShift();
                 case "0" -> {
                     System.out.println("Thoát chương trình!");
                     em.saveToFile();
@@ -359,93 +336,93 @@ public class StoreManagement {
     }
 
     // === Thêm nhân viên mới ===
-    private static void addEmployeeMenu() {
-        System.out.println("\n--- Chọn bộ phận ---");
-        System.out.println("1. Quản lý (Manager)");
-        System.out.println("2. Bán hàng (Sales)");
-        System.out.println("3. Hỗ trợ (Support)");
-        System.out.print("Chọn: ");
-        String type = sc.nextLine().trim();
+    // private static void addEmployeeMenu() {
+    //     System.out.println("\n--- Chọn bộ phận ---");
+    //     System.out.println("1. Quản lý (Manager)");
+    //     System.out.println("2. Bán hàng (Sales)");
+    //     System.out.println("3. Hỗ trợ (Support)");
+    //     System.out.print("Chọn: ");
+    //     String type = sc.nextLine().trim();
 
-        System.out.print("Họ tên: ");
-        String name = sc.nextLine();
-        System.out.print("SĐT: ");
-        String phone = sc.nextLine();
-        System.out.print("Chức vụ: ");
-        String role = sc.nextLine();
-        System.out.print("Ca làm (Sáng/Chiều/Tối): ");
-        String shift = sc.nextLine();
+    //     System.out.print("Họ tên: ");
+    //     String name = sc.nextLine();
+    //     System.out.print("SĐT: ");
+    //     String phone = sc.nextLine();
+    //     System.out.print("Chức vụ: ");
+    //     String role = sc.nextLine();
+    //     System.out.print("Ca làm (Sáng/Chiều/Tối): ");
+    //     String shift = sc.nextLine();
 
-        switch (type) {
-            case "1" -> {
-                System.out.print("Cấp bậc (level): ");
-                String level = sc.nextLine();
-                Employee m = new managerDepartment("", name, phone, role, level, shift);
-                em.addEmployee(m);
-                System.out.println("Đã thêm: " + m.getId());
-            }
-            case "2" -> {
-                System.out.print("Nhiệm vụ (Bán hàng/Chăm sóc KH): ");
-                String task = sc.nextLine();
-                Employee s = new salesDepartment("", name, phone, role, task, shift);
-                em.addEmployee(s);
-                System.out.println("Đã thêm: " + s.getId());
-            }
-            case "3" -> {
-                System.out.print("Bộ phận (section): ");
-                String section = sc.nextLine();
-                System.out.print("Kỹ năng đặc biệt: ");
-                String skill = sc.nextLine();
-                Employee sp = new supportDepartment("", name, phone, role, section, shift, skill);
-                em.addEmployee(sp);
-                System.out.println("Đã thêm: " + sp.getId());
-            }
-            default -> System.out.println("Lựa chọn không hợp lệ!");
-        }
-    }
+    //     switch (type) {
+    //         case "1" -> {
+    //             System.out.print("Cấp bậc (level): ");
+    //             String level = sc.nextLine();
+    //             Employee m = new managerDepartment("", name, phone, role, level, shift);
+    //             em.addEmployee(m);
+    //             System.out.println("Đã thêm: " + m.getId());
+    //         }
+    //         case "2" -> {
+    //             System.out.print("Nhiệm vụ (Bán hàng/Chăm sóc KH): ");
+    //             String task = sc.nextLine();
+    //             Employee s = new salesDepartment("", name, phone, role, task, shift);
+    //             em.addEmployee(s);
+    //             System.out.println("Đã thêm: " + s.getId());
+    //         }
+    //         case "3" -> {
+    //             System.out.print("Bộ phận (section): ");
+    //             String section = sc.nextLine();
+    //             System.out.print("Kỹ năng đặc biệt: ");
+    //             String skill = sc.nextLine();
+    //             Employee sp = new supportDepartment("", name, phone, role, section, shift, skill);
+    //             em.addEmployee(sp);
+    //             System.out.println("Đã thêm: " + sp.getId());
+    //         }
+    //         default -> System.out.println("Lựa chọn không hợp lệ!");
+    //     }
+    // }
 
     // === Tìm nhân viên theo ID ===
-    private static void findEmployee() {
-        System.out.print("Nhập từ khóa cần tìm: ");
-        String key = sc.nextLine().trim().toLowerCase();
-        boolean found = false;
+    // private static void findEmployee() {
+    //     System.out.print("Nhập từ khóa cần tìm: ");
+    //     String key = sc.nextLine().trim().toLowerCase();
+    //     boolean found = false;
 
-        for (Employee e : em.getAll()) {
-            if (e.getId().toLowerCase().contains(key)
-            || e.getName().toLowerCase().contains(key)
-            || e.getRole().toLowerCase().contains(key)) {
-                System.out.println(e.toDisplay());
-                found = true;
-            }
-        }
+    //     for (Employee e : em.getAll()) {
+    //         if (e.getId().toLowerCase().contains(key)
+    //         || e.getName().toLowerCase().contains(key)
+    //         || e.getRole().toLowerCase().contains(key)) {
+    //             System.out.println(e.toDisplay());
+    //             found = true;
+    //         }
+    //     }
 
-        if (!found)
-            System.out.println("Không tìm thấy nhân viên!");
-    }
+    //     if (!found)
+    //         System.out.println("Không tìm thấy nhân viên!");
+    // }
 
 
     // === Xóa nhân viên ===
-    private static void removeEmployee() {
-        System.out.print("Nhập mã nhân viên cần xóa: ");
-        String id = sc.nextLine().trim();
-        if (em.removeById(id))
-            System.out.println("Đã xóa nhân viên " + id);
-        else
-            System.out.println("Không tìm thấy mã nhân viên!");
-    }
+    // public static void removeEmployee() {
+    //     System.out.print("Nhập mã nhân viên cần xóa: ");
+    //     String id = sc.nextLine().trim();
+    //     if (em.removeById(id))
+    //         System.out.println("Đã xóa nhân viên " + id);
+    //     else
+    //         System.out.println("Không tìm thấy mã nhân viên!");
+    // }
 
 
     // === Cập nhật ca làm ===
-    private static void updateShift() {
-        System.out.print("Nhập mã nhân viên: ");
-        String id = sc.nextLine().trim();
-        System.out.print("Nhập ca làm mới (Sáng/Chiều/Tối): ");
-        String shift = sc.nextLine().trim();
-        if (em.updateShift(id, shift))
-            System.out.println("Cập nhật thành công!");
-        else
-            System.out.println("Không tìm thấy nhân viên!");
-    }
+    // private static void updateShift() {
+    //     System.out.print("Nhập mã nhân viên: ");
+    //     String id = sc.nextLine().trim();
+    //     System.out.print("Nhập ca làm mới (Sáng/Chiều/Tối/Cả ngày): ");
+    //     String shift = sc.nextLine().trim();
+    //     if (em.updateShift(id, shift))
+    //         System.out.println("Cập nhật thành công!");
+    //     else
+    //         System.out.println("Không tìm thấy nhân viên!");
+    // }
 
     // Customer menu
     private static void customerMenu(){
@@ -595,7 +572,7 @@ public class StoreManagement {
 
     private static void searchOrders(){
         System.out.print("Nhập từ khoá tên khách: "); String q = sc.nextLine();
-        List<Order> r = om.searchByCustomerName(q);
+        List<Order> r = om.searchByName(q);
         if (r.isEmpty()) System.out.println("Không tìm thấy.");
         else for(Order o: r) System.out.println(o);
     }
